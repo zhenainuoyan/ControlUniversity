@@ -1,0 +1,244 @@
+﻿﻿@{
+    Layout = null;
+    ViewBag.Title = "高校选课管理系统 - 登录";
+}
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 20%, #1e3a8a 0%, #0f172a 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            position: relative;
+            overflow: hidden;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        .bg-shape-1, .bg-shape-2 {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .bg-shape-1 {
+            width: 450px;
+            height: 450px;
+            background: #3b82f6;
+            top: -100px;
+            left: -100px;
+        }
+
+        .bg-shape-2 {
+            width: 400px;
+            height: 400px;
+            background: #60a5fa;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            padding: 40px 36px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+        }
+
+        .input-group-text {
+            background-color: #f8fafc;
+            border-right: none;
+            color: #64748b;
+        }
+
+        .form-control {
+            border-left: none;
+            background-color: #f8fafc;
+            padding: 10px 14px;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -4px rgba(29, 78, 216, 0.5);
+        }
+
+        .btn-register-link {
+            border: 1.5px solid #2563eb;
+            color: #1d4ed8;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            background-color: #eff6ff;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-register-link:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.4);
+        }
+
+        .quick-hint {
+            background-color: #f1f5f9;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape-1"></div>
+    <div class="bg-shape-2"></div>
+
+    <div class="login-card">
+        <div class="text-center">
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-1">高校选课管理系统</h3>
+            <p class="text-muted small mb-4">Control University · 智慧教务综合平台</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success py-2 px-3 small rounded-3 d-flex align-items-center mb-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-6"></i>
+                <div>@TempData["SuccessMessage"]</div>
+            </div>
+        }
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger py-2 px-3 small rounded-3 d-flex align-items-center mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-6"></i>
+                <div>@ViewBag.ErrorMessage</div>
+            </div>
+        }
+
+        @using (Html.BeginForm("Login", "Auth", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-secondary">登录账号</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <input id="txtUsername" name="username" type="text" class="form-control" placeholder="请输入管理员、教师或注册账号" required autocomplete="username" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-secondary">登录密码</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                    <input id="txtPassword" name="password" type="password" class="form-control" placeholder="请输入系统密码" required autocomplete="current-password" />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                    <label class="form-check-label small text-muted" for="rememberMe">记住登录状态</label>
+                </div>
+                <div>
+                    <a href="@Url.Action("Register", "Auth")" class="small text-primary text-decoration-none fw-bold me-2">
+                        <i class="bi bi-person-plus-fill"></i> 注册账号
+                    </a>
+                    <span class="text-muted small">·</span>
+                    <a href="@Url.Action("Index", "Home")" class="small text-decoration-none text-muted ms-2">
+                        <i class="bi bi-arrow-left"></i> 返回主页
+                    </a>
+                </div>
+            </div>
+
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-submit">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> 立即登录系统
+                </button>
+            </div>
+
+            <!-- 醒目注册大按钮：直观可见，一键跳转注册 -->
+            <div class="d-grid mt-3">
+                <a href="@Url.Action("Register", "Auth")" class="btn-register-link">
+                    <i class="bi bi-person-plus me-1"></i> 没有账号？立即注册新用户
+                </a>
+            </div>
+        }
+
+        <!-- 快捷填入提示 -->
+        <div class="quick-hint mt-4 d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-info-circle me-1 text-primary"></i> 默认账号：<code>admin</code> / <code>123456</code></span>
+            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" onclick="fillAdmin()">一键填入</button>
+        </div>
+
+        <div class="text-center mt-4 pt-2 border-top text-muted" style="font-size: 0.8rem;">
+            <span>高校选课管理系统 · 教学管理与选课平台</span>
+        </div>
+    </div>
+
+    <script>
+        function fillAdmin() {
+            var txtUser = document.getElementById('txtUsername');
+            var txtPwd = document.getElementById('txtPassword');
+            if (txtUser) {
+                txtUser['value'] = 'admin';
+            }
+            if (txtPwd) {
+                txtPwd['value'] = '123456';
+            }
+        }
+    </script>
+</body>
+</html>

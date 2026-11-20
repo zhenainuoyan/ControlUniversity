@@ -1,0 +1,41 @@
+﻿/* 全局内容布局适配 */
+.body-content {
+    margin-top: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+/* 兼容横向描述列表 */
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* 解开 ASP.NET MVC 默认对表单输入控件的 280px 限制，完美拥抱 Bootstrap 响应式流式布局 */
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+/* 现代卡片微动效 */
+.card {
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* 现代按钮微动效 */
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* 现代轻量阴影 */
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+}
+
+.shadow {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}

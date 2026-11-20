@@ -1,0 +1,55 @@
+﻿﻿@model ControlUniversity.Models.Course
+
+@{
+    ViewBag.Title = "删除课程";
+}
+
+<h2>删除课程</h2>
+
+<h3>确定要删除这门课程吗？</h3>
+<div>
+    <h4>课程信息</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Credits)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Credits)
+        </dd>
+
+        <dt>
+            课程封面
+        </dt>
+
+        <dd>
+            @if (!string.IsNullOrEmpty(Model.CoverImageName))
+            {
+                <img src="~/Uploads/@Model.CoverImageName" width="200" style="border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); margin-top: 5px;" />
+            }
+            else
+            {
+                <span class="text-muted">暂无封面</span>
+            }
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm()) {
+        @Html.AntiForgeryToken()
+
+        <div class="form-actions no-color">
+            <input type="submit" value="确认删除" class="btn btn-danger" /> |
+            @Html.ActionLink("返回列表", "Index", null, new { @class = "btn btn-outline-secondary" })
+        </div>
+    }
+</div>

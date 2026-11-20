@@ -1,0 +1,242 @@
+﻿@model ControlUniversity.Models.EditAddressViewModel
+@{
+    ViewBag.Title = "修改联系地址";
+}
+
+<div class="container py-4" style="max-width: 760px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>修改联系地址</h3>
+            <p class="text-muted small mb-0">省市区三级联动自动回显原地址，提交后高德自动解析最新经纬度</p>
+        </div>
+        <a href="@Url.Action("Profile", "Auth")" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回个人中心
+        </a>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger rounded-3 mb-3">@ViewBag.ErrorMessage</div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        @using (Html.BeginForm("EditAddress", "Auth", FormMethod.Post, new { id = "editAddressForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary small">当前用户账号</label>
+                <input type="text" class="form-control bg-light" value="@Model.Username" readonly />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary small">联系电话</label>
+                <input type="text" name="tel" class="form-control" value="@Model.Tel" placeholder="请输入手机或联系电话" />
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label fw-semibold text-secondary small mb-0">
+                        联系地址 <span class="badge bg-primary-subtle text-primary border ms-1">AJAX 三级下拉回显</span>
+                    </label>
+                    <span class="text-muted small">自动预选原省市区</span>
+                </div>
+
+                <!-- 省市区三级联动下拉框 -->
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <select id="province" class="form-select">
+                            <option value="">-- 请选择省份 --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="city" class="form-select">
+                            <option value="">-- 请选择城市 --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="district" class="form-select">
+                            <option value="">-- 请选择区/县 --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 详细门牌输入框 -->
+                <div class="mt-2">
+                    <input type="text" id="streetDetail" class="form-control" value="@Model.DefaultStreet" placeholder="请输入详细门牌地址（例：高新技术开发区软件园1号）" required />
+                </div>
+
+                <!-- 聚合后的全地址隐藏域，随表单 POST 提交 -->
+                <input type="hidden" id="fullAddressHidden" name="address" value="@Model.Address" />
+
+                <!-- 实时拼接地址预览 -->
+                <div class="mt-2 p-2.5 rounded-3 bg-success bg-opacity-10 border border-success-subtle text-success small d-flex align-items-center">
+                    <i class="bi bi-geo-alt-fill me-1"></i>
+                    <span>最新拼接地址预览：</span>
+                    <strong id="previewAddress" class="ms-1 text-dark">@(string.IsNullOrEmpty(Model.Address) ? "（未配置）" : Model.Address)</strong>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+                <a href="@Url.Action("Profile", "Auth")" class="btn btn-light px-4">取消</a>
+                <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                    <i class="bi bi-check2-circle me-1"></i> 保存并更新高德坐标
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        $(function () {
+            // 用户原本选择的省、市、区、街道（用于精准回显）
+            var origProvince = '@Html.Raw(Model.DefaultProvince ?? "")';
+            var origCity = '@Html.Raw(Model.DefaultCity ?? "")';
+            var origDistrict = '@Html.Raw(Model.DefaultDistrict ?? "")';
+
+            var $province = $("#province");
+            var $city = $("#city");
+            var $district = $("#district");
+            var $street = $("#streetDetail");
+            var $hidden = $("#fullAddressHidden");
+            var $preview = $("#previewAddress");
+
+            function updateFullAddress() {
+                var p = $province.find("option:selected").text();
+                var c = $city.find("option:selected").text();
+                var d = $district.find("option:selected").text();
+                var s = $.trim($street.val());
+
+                var parts = [];
+                if ($province.val() && p && p.indexOf("--") === -1) parts.push(p);
+                if ($city.val() && c && c.indexOf("--") === -1) parts.push(c);
+                if ($district.val() && d && d.indexOf("--") === -1) parts.push(d);
+                if (s) parts.push(s);
+
+                var full = parts.join(" ");
+                $hidden.val(full);
+                $preview.text(full ? full : "（未选择）");
+            }
+
+            // 1. 加载省份并自动回显原省份
+            $.ajax({
+                url: '@Url.Action("GetProvinces", "Auth")',
+                type: 'GET',
+                dataType: 'json',
+                success: function (provinces) {
+                    if (provinces && provinces.length > 0) {
+                        var matchedProvinceCode = "";
+                        $.each(provinces, function (index, item) {
+                            var isSelected = (origProvince && item.Name.indexOf(origProvince) !== -1);
+                            var $opt = $("<option></option>").val(item.Code).text(item.Name);
+                            if (isSelected) {
+                                $opt.prop("selected", true);
+                                matchedProvinceCode = item.Code;
+                            }
+                            $province.append($opt);
+                        });
+
+                        // 若成功匹配到原省份，级联加载城市并回显
+                        if (matchedProvinceCode) {
+                            loadCities(matchedProvinceCode, origCity, function () {
+                                if (origDistrict) {
+                                    var matchedCityCode = $city.val();
+                                    if (matchedCityCode) {
+                                        loadDistricts(matchedCityCode, origDistrict);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+            });
+
+            // 加载城市函数
+            function loadCities(provinceCode, cityToSelect, callback) {
+                $city.empty().append('<option value="">-- 请选择城市 --</option>');
+                $district.empty().append('<option value="">-- 请选择区/县 --</option>');
+
+                if (!provinceCode) {
+                    $city.prop("disabled", true);
+                    $district.prop("disabled", true);
+                    updateFullAddress();
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetCities", "Auth")',
+                    type: 'GET',
+                    data: { provinceCode: provinceCode },
+                    dataType: 'json',
+                    success: function (cities) {
+                        $city.prop("disabled", false);
+                        var matchedCityCode = "";
+                        if (cities && cities.length > 0) {
+                            $.each(cities, function (index, item) {
+                                var isSelected = (cityToSelect && item.Name.indexOf(cityToSelect) !== -1);
+                                var $opt = $("<option></option>").val(item.Code).text(item.Name);
+                                if (isSelected) {
+                                    $opt.prop("selected", true);
+                                    matchedCityCode = item.Code;
+                                }
+                                $city.append($opt);
+                            });
+                        }
+                        if (callback) callback();
+                        updateFullAddress();
+                    }
+                });
+            }
+
+            // 加载区县函数
+            function loadDistricts(cityCode, districtToSelect) {
+                $district.empty().append('<option value="">-- 请选择区/县 --</option>');
+
+                if (!cityCode) {
+                    $district.prop("disabled", true);
+                    updateFullAddress();
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetDistricts", "Auth")',
+                    type: 'GET',
+                    data: { cityCode: cityCode },
+                    dataType: 'json',
+                    success: function (districts) {
+                        $district.prop("disabled", false);
+                        if (districts && districts.length > 0) {
+                            $.each(districts, function (index, item) {
+                                var isSelected = (districtToSelect && item.Name.indexOf(districtToSelect) !== -1);
+                                var $opt = $("<option></option>").val(item.Code).text(item.Name);
+                                if (isSelected) {
+                                    $opt.prop("selected", true);
+                                }
+                                $district.append($opt);
+                            });
+                        }
+                        updateFullAddress();
+                    }
+                });
+            }
+
+            // 用户手动更改省份
+            $province.on("change", function () {
+                var pCode = $(this).val();
+                loadCities(pCode, null);
+            });
+
+            // 用户手动更改城市
+            $city.on("change", function () {
+                var cCode = $(this).val();
+                loadDistricts(cCode, null);
+            });
+
+            // 用户更改区县与街道文本
+            $district.on("change", updateFullAddress);
+            $street.on("input propertychange", updateFullAddress);
+        });
+    </script>
+}

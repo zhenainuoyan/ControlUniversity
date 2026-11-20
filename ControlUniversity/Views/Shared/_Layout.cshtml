@@ -1,0 +1,164 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - 高校选课管理系统</title>
+    <!-- 全局样式与图标库 -->
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .main-navbar {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .main-navbar .nav-link {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+            padding: 8px 14px !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .main-navbar .nav-link:hover {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .body-content {
+            flex: 1 0 auto;
+        }
+        .main-footer {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部现代化导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark main-navbar sticky-top shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="@Url.Action("Index", "Home")">
+                <span class="rounded-3 bg-primary bg-opacity-25 p-2 me-2 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-mortarboard-fill text-info"></i>
+                </span>
+                <span>高校选课管理系统</span>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <!-- 左侧页面链接 -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "Home")">
+                            <i class="bi bi-house-door me-1"></i> 主页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "Students")">
+                            <i class="bi bi-people me-1"></i> 学生管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "Course")">
+                            <i class="bi bi-journal-text me-1"></i> 课程管理 (Excel)
+                        </a>
+                    </li>
+
+                    <!-- ▼▼▼ 在这里插入“用户地图”入口（仅系统管理员可见） ▼▼▼ -->
+                    @if (Session["Role"] != null && Session["Role"].ToString() == "系统管理员")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-info fw-semibold" href="@Url.Action("UserMap", "Auth")">
+                                <i class="bi bi-geo-alt-fill me-1"></i> 用户地图
+                            </a>
+                        </li>
+                    }
+                    <!-- ▲▲▲ 插入结束 ▲▲▲ -->
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("About", "Home")">
+                            <i class="bi bi-info-circle me-1"></i> 关于
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Contact", "Home")">
+                            <i class="bi bi-envelope me-1"></i> 联系方式
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- 右侧登录/用户状态区域 -->
+                <div class="d-flex align-items-center gap-2">
+                    @if (Session["UserName"] != null)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3 py-1.5 shadow-sm" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle fs-6 text-info"></i>
+                                <span>@Session["UserName"]</span>
+                                <span class="badge bg-info text-dark rounded-pill small" style="font-size: 0.7rem;">@(Session["Role"] ?? "用户")</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2" aria-labelledby="userMenu">
+                                <li>
+                                    <div class="dropdown-header small text-muted">
+                                        登录于: @(Session["LoginTime"] ?? DateTime.Now.ToString("HH:mm"))
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="@Url.Action("Profile", "Auth")">
+                                        <i class="bi bi-person-vcard text-primary"></i> 个人中心
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-danger d-flex align-items-center gap-2" href="@Url.Action("Logout", "Auth")">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 shadow-sm d-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>登录系统</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主体内容 -->
+    <div class="body-content">
+        @RenderBody()
+    </div>
+
+    <!-- 底部版权信息 -->
+    <footer class="main-footer py-3 mt-5">
+        <div class="container text-center small">
+            <p class="mb-1">&copy; @DateTime.Now.Year - 高校选课管理系统 (ControlUniversity) · 智慧教学综合平台</p>
+            <span class="text-muted" style="font-size: 0.8rem;">支持课程图文 CRUD · PDF 动态打印 · NPOI Excel 批量导入导出</span>
+        </div>
+    </footer>
+
+    <!-- 核心脚本库 -->
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

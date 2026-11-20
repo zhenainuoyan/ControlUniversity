@@ -1,0 +1,344 @@
+﻿@model ControlUniversity.Models.RegisterViewModel
+@{
+    Layout = null;
+    ViewBag.Title = "用户注册 - 高校选课管理系统";
+}
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 20%, #1e3a8a 0%, #0f172a 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .bg-shape-1, .bg-shape-2 {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .bg-shape-1 {
+            width: 450px;
+            height: 450px;
+            background: #3b82f6;
+            top: -100px;
+            left: -100px;
+        }
+
+        .bg-shape-2 {
+            width: 400px;
+            height: 400px;
+            background: #60a5fa;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 620px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            padding: 36px 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-icon {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 12px;
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        .form-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+
+        .form-control, .form-select {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            padding: 8px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #047857, #059669);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.5);
+        }
+
+        .address-box {
+            background-color: #f0fdf4;
+            border: 1px dashed #86efac;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape-1"></div>
+    <div class="bg-shape-2"></div>
+
+    <div class="register-card">
+        <div class="text-center mb-3">
+            <div class="brand-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1">新用户注册</h4>
+            <p class="text-muted small mb-0">高校选课管理系统 · 智慧教务平台</p>
+        </div>
+
+        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { id = "registerForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">登录账号 <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "请输入账号（登录使用）", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">真实姓名 <span class="text-muted small">（选填）</span></label>
+                    @Html.TextBoxFor(m => m.RealName, new { @class = "form-control", placeholder = "如：严熙权" })
+                </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">登录密码 <span class="text-danger">*</span></label>
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "请输入至少6位密码", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">确认密码 <span class="text-danger">*</span></label>
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "再次输入密码确认", required = "required" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            <!-- 省市区三级联动区域（基于 AJAX 异步请求） -->
+            <div class="mb-2">
+                <label class="form-label">
+                    联系地址 <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">AJAX 三级联动</span>
+                </label>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <select id="province" class="form-select">
+                            <option value="">-- 请选择省份 --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="city" class="form-select" disabled>
+                            <option value="">-- 请选择城市 --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="district" class="form-select" disabled>
+                            <option value="">-- 请选择区/县 --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <input type="text" id="streetDetail" class="form-control" placeholder="请输入详细街道、门牌信息（例：高新南四道18号）" />
+                </div>
+
+                <!-- 隐藏域：接收聚合后的全地址，无缝映射入库 -->
+                @Html.HiddenFor(m => m.Address, new { id = "fullAddressHidden" })
+
+                <!-- 实时预览地址 -->
+                <div class="address-box mt-2 d-flex align-items-center">
+                    <i class="bi bi-geo-alt-fill me-1 text-success"></i>
+                    <span>当前定位地址：</span>
+                    <strong id="previewAddress" class="ms-1 text-dark">（未选择）</strong>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">联系电话</label>
+                    @Html.TextBoxFor(m => m.Tel, new { @class = "form-control", placeholder = "请输入手机号" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">电子邮箱</label>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "例：user@example.com" })
+                </div>
+            </div>
+
+            <div class="d-grid mt-3">
+                <button type="submit" class="btn btn-register">
+                    <i class="bi bi-check2-circle me-1"></i> 立即提交注册
+                </button>
+            </div>
+
+            <div class="text-center mt-3">
+                <span class="text-muted small">已有系统账号？</span>
+                <a href="@Url.Action("Login", "Auth")" class="text-primary fw-semibold small text-decoration-none ms-1">
+                    返回直接登录 <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- 引入 jQuery 实现 AJAX 联动 -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        $(function () {
+            var $province = $("#province");
+            var $city = $("#city");
+            var $district = $("#district");
+            var $street = $("#streetDetail");
+            var $hidden = $("#fullAddressHidden");
+            var $preview = $("#previewAddress");
+
+            // 地址聚合更新函数
+            function updateFullAddress() {
+                var p = $province.find("option:selected").text();
+                var c = $city.find("option:selected").text();
+                var d = $district.find("option:selected").text();
+                var s = $.trim($street.val());
+
+                var parts = [];
+                if ($province.val() && p && p.indexOf("--") === -1) parts.push(p);
+                if ($city.val() && c && c.indexOf("--") === -1) parts.push(c);
+                if ($district.val() && d && d.indexOf("--") === -1) parts.push(d);
+                if (s) parts.push(s);
+
+                var full = parts.join(" ");
+                $hidden.val(full);
+                $preview.text(full ? full : "（未选择）");
+            }
+
+            // 1. 初始化第一级省份（AJAX 请求）
+            $.ajax({
+                url: '@Url.Action("GetProvinces", "Auth")',
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    if (data && data.length > 0) {
+                        $.each(data, function (index, item) {
+                            $province.append($("<option></option>").val(item.Code).text(item.Name));
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("加载省份列表失败:", error);
+                }
+            });
+
+            // 2. 省份改变 -> 加载城市
+            $province.on("change", function () {
+                var provinceCode = $(this).val();
+
+                $city.empty().append('<option value="">-- 请选择城市 --</option>');
+                $district.empty().append('<option value="">-- 请选择区/县 --</option>').prop("disabled", true);
+
+                if (!provinceCode) {
+                    $city.prop("disabled", true);
+                    updateFullAddress();
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetCities", "Auth")',
+                    type: 'GET',
+                    data: { provinceCode: provinceCode },
+                    dataType: 'json',
+                    success: function (cities) {
+                        $city.prop("disabled", false);
+                        if (cities && cities.length > 0) {
+                            $.each(cities, function (index, item) {
+                                $city.append($("<option></option>").val(item.Code).text(item.Name));
+                            });
+                        }
+                    }
+                });
+
+                updateFullAddress();
+            });
+
+            // 3. 城市改变 -> 加载区县
+            $city.on("change", function () {
+                var cityCode = $(this).val();
+
+                $district.empty().append('<option value="">-- 请选择区/县 --</option>');
+
+                if (!cityCode) {
+                    $district.prop("disabled", true);
+                    updateFullAddress();
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetDistricts", "Auth")',
+                    type: 'GET',
+                    data: { cityCode: cityCode },
+                    dataType: 'json',
+                    success: function (districts) {
+                        $district.prop("disabled", false);
+                        if (districts && districts.length > 0) {
+                            $.each(districts, function (index, item) {
+                                $district.append($("<option></option>").val(item.Code).text(item.Name));
+                            });
+                        }
+                    }
+                });
+
+                updateFullAddress();
+            });
+
+            // 4. 区县及街道改变 -> 实时聚合
+            $district.on("change", updateFullAddress);
+            $street.on("input propertychange", updateFullAddress);
+        });
+    </script>
+</body>
+</html>

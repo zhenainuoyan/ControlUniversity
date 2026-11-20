@@ -1,0 +1,237 @@
+﻿@model IEnumerable<ControlUniversity.Models.Course>
+
+@{
+    ViewBag.Title = "课程教学管理中心";
+    var totalCourses = Model != null ? Model.Count() : 0;
+    var totalCredits = Model != null && Model.Any() ? Model.Sum(c => c.Credits) : 0;
+    var avgCredits = totalCourses > 0 ? (totalCredits / (double)totalCourses).ToString("0.0") : "0";
+    var withCoverCount = Model != null ? Model.Count(c => !string.IsNullOrEmpty(c.CoverImageName)) : 0;
+}
+
+<div class="container-fluid py-4">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none text-muted"><i class="bi bi-house-door"></i> 主页</a></li>
+            <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">课程教学管理</li>
+        </ol>
+    </nav>
+
+    <!-- 顶部状态提示（导入/导出反馈） -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+            <div>@TempData["SuccessMessage"]</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-octagon-fill fs-5 me-2 text-danger"></i>
+            <div>@TempData["ErrorMessage"]</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- 统计概览卡片 -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3 me-3 fs-3">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">课程总数</div>
+                        <h3 class="fw-bold mb-0 text-dark">@totalCourses <span class="fs-6 fw-normal text-muted">门</span></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-3 bg-success bg-opacity-10 text-success p-3 me-3 fs-3">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">平均学分</div>
+                        <h3 class="fw-bold mb-0 text-dark">@avgCredits <span class="fs-6 fw-normal text-muted">分 / 门</span></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-3 bg-info bg-opacity-10 text-info p-3 me-3 fs-3">
+                        <i class="bi bi-image-fill"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">已配封面</div>
+                        <h3 class="fw-bold mb-0 text-dark">@withCoverCount <span class="fs-6 fw-normal text-muted">门 (@(totalCourses > 0 ? (withCoverCount * 100 / totalCourses) : 0)%)</span></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题与操作工具栏 -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-mortarboard text-primary me-2"></i>课程数据管理
+                    </h3>
+                    <p class="text-muted small mb-0">全校开设课程名录及学分标准，支持 Excel 批量导入导出与 PDF 打印归档</p>
+                </div>
+
+                <!-- 核心操作按钮组 -->
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="@Url.Action("Create", "Course")" class="btn btn-primary px-3 shadow-sm rounded-3">
+                        <i class="bi bi-plus-circle me-1"></i> 新建课程
+                    </a>
+
+                    <a href="@Url.Action("PrintCourses", "Course")" class="btn btn-outline-secondary shadow-sm rounded-3" target="_blank" title="导出打印 PDF 格式文档">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i> 导出 PDF
+                    </a>
+
+                    <a href="@Url.Action("ExportToExcel", "Course")" class="btn btn-outline-success shadow-sm rounded-3" title="将当前课程导出为 Excel 表格">
+                        <i class="bi bi-file-earmark-excel text-success me-1"></i> 导出 Excel
+                    </a>
+
+                    <button type="button" class="btn btn-success shadow-sm rounded-3" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> 导入 Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 课程列表表格卡片 -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-semibold text-uppercase">
+                        <th class="ps-4" style="width: 120px;">课程封面</th>
+                        <th style="width: 130px;">课程编号</th>
+                        <th>课程名称</th>
+                        <th style="width: 140px;">学分权重</th>
+                        <th class="text-end pe-4" style="width: 220px;">管理操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    @if (!string.IsNullOrEmpty(item.CoverImageName))
+                                    {
+                                        <a href="~/Uploads/@item.CoverImageName" target="_blank" title="点击查看原图">
+                                            <img src="~/Uploads/@item.CoverImageName" alt="封面" class="rounded-3 shadow-sm border" style="width: 72px; height: 50px; object-fit: cover; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'" />
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-3 bg-light text-muted d-flex align-items-center justify-content-center border" style="width: 72px; height: 50px; font-size: 0.75rem;">
+                                            <i class="bi bi-image me-1"></i> 暂无
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-monospace px-2 py-1">#@item.CourseID</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.Title</div>
+                                    <span class="text-muted small">基础必修/专业选修课程</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1.5 rounded-pill">
+                                        <i class="bi bi-star-fill text-warning me-1"></i>@item.Credits 学分
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm shadow-sm" role="group">
+                                        <a href="@Url.Action("Edit", "Course", new { id = item.CourseID })" class="btn btn-outline-primary" title="编辑课程">
+                                            <i class="bi bi-pencil"></i> 编辑
+                                        </a>
+                                        <a href="@Url.Action("Details", "Course", new { id = item.CourseID })" class="btn btn-outline-secondary" title="查看课程详情与选课名单">
+                                            <i class="bi bi-eye"></i> 详情
+                                        </a>
+                                        <a href="@Url.Action("Delete", "Course", new { id = item.CourseID })" class="btn btn-outline-danger" title="删除课程">
+                                            <i class="bi bi-trash"></i> 删除
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                <span>暂无课程数据，请点击上方“新建课程”或“导入 Excel”进行添加</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center small text-muted">
+            <span>共展示 <strong>@totalCourses</strong> 门课程</span>
+            <span>高校选课管理系统 · 数据实时同步</span>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 模态框：批量导入 Excel ==================== -->
+<div class="modal fade" id="importExcelModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-success text-white py-3">
+                <h5 class="modal-title fw-bold" id="modalLabel">
+                    <i class="bi bi-file-earmark-excel me-2"></i>批量导入课程数据 (Excel)
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+
+            @using (Html.BeginForm("ImportFromExcel", "Course", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="alert alert-info py-2 px-3 small rounded-3 d-flex align-items-start mb-3">
+                        <i class="bi bi-info-circle-fill me-2 fs-6 mt-0.5"></i>
+                        <div>
+                            <strong>格式规范：</strong> 支持 <code>.xlsx</code> 或 <code>.xls</code> 格式。<br />
+                            第一行须为表头：<code>课程编号</code> | <code>课程名称</code> | <code>学分</code>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-secondary">选择 Excel 数据文件：</label>
+                        <input type="file" name="file" accept=".xls,.xlsx" class="form-control form-control-lg" required />
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 text-muted small">
+                        <i class="bi bi-lightbulb me-1 text-warning"></i>
+                        <span>提示：可先点击页面上的<strong>“导出 Excel”</strong>下载现成模板，修改后再导入。</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-0 py-3">
+                    <button type="button" class="btn btn-secondary px-3 rounded-3" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success px-4 rounded-3 shadow-sm">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> 开始导入
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
