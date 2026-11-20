@@ -1,4 +1,4 @@
-﻿namespace ControlUniversity.Migrations
+namespace ControlUniversity.Migrations
 {
     using System;
     using System.Collections.Generic;

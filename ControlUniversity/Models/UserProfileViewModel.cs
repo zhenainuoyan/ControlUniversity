@@ -1,4 +1,4 @@
-﻿namespace ControlUniversity.Models
+namespace ControlUniversity.Models
 {
     public class UserProfileViewModel
     {

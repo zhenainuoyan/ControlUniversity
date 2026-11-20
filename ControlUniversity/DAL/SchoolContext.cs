@@ -1,4 +1,4 @@
-﻿using ControlUniversity.Models;
+using ControlUniversity.Models;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 
