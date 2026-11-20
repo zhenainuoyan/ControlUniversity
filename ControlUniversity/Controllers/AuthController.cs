@@ -1,9 +1,9 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using ControlUniversity.DAL;
 using ControlUniversity.Models;
 using ControlUniversity.Services;
 using Newtonsoft.Json;
@@ -12,11 +12,7 @@ namespace ControlUniversity.Controllers
 {
     public class AuthController : Controller
     {
-        private string GetConnectionString()
-        {
-            var conn = ConfigurationManager.ConnectionStrings["SchoolContext"];
-            return conn != null ? conn.ConnectionString : "Data Source=(LocalDb)\\MSSQLLocalDB;Initial Catalog=ControlUniversity1;Integrated Security=True";
-        }
+        private SchoolContext db = new SchoolContext();
 
         // GET: /Auth/Login
         [HttpGet]
@@ -54,33 +50,25 @@ namespace ControlUniversity.Controllers
                 return RedirectToAction("Index", "Course");
             }
 
-            // 2. 校验数据库 tb_user 表中注册的用户
+            // 2. EF6 校验数据库 tb_user 表中注册的用户
             try
             {
-                using (var conn = new SqlConnection(GetConnectionString()))
+                string uname = username.Trim();
+                string pwd = password.Trim();
+                var user = db.Users.FirstOrDefault(u => u.name == uname && u.password == pwd);
+                if (user != null)
                 {
-                    conn.Open();
-                    var cmd = new SqlCommand("SELECT TOP 1 name, address FROM tb_user WHERE name = @name AND password = @password", conn);
-                    cmd.Parameters.AddWithValue("@name", username.Trim());
-                    cmd.Parameters.AddWithValue("@password", password.Trim());
+                    Session["UserName"] = user.name;
+                    Session["Role"] = "注册学员";
+                    Session["LoginTime"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                    Session["UserAddress"] = user.address ?? "";
 
-                    using (var reader = cmd.ExecuteReader())
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     {
-                        if (reader.Read())
-                        {
-                            Session["UserName"] = username;
-                            Session["Role"] = "注册学员";
-                            Session["LoginTime"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-                            Session["UserAddress"] = reader["address"] != DBNull.Value ? reader["address"].ToString() : "";
-
-                            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                            {
-                                return Redirect(returnUrl);
-                            }
-
-                            return RedirectToAction("Index", "Course");
-                        }
+                        return Redirect(returnUrl);
                     }
+
+                    return RedirectToAction("Index", "Course");
                 }
             }
             catch (Exception)
@@ -112,56 +100,33 @@ namespace ControlUniversity.Controllers
 
             try
             {
+                string uname = model.Username.Trim();
+                if (db.Users.Any(u => u.name == uname))
+                {
+                    ModelState.AddModelError("Username", "该账号名称已被注册，请更换其他账号名称");
+                    return View(model);
+                }
+
                 // 1. 调用高德 Web 服务 API，将文字地址解析为经纬度
                 var (lng, lat) = await AmapHelper.GetLocationAsync(model.Address);
 
-                using (var conn = new SqlConnection(GetConnectionString()))
+                // 2. EF6 写入 tb_user 表（包含省市区外键 ID 与坐标）
+                var user = new User
                 {
-                    conn.Open();
+                    name = uname,
+                    password = model.Password.Trim(),
+                    tel = model.Tel,
+                    email = model.Email,
+                    address = model.Address,
+                    ProvinceID = model.ProvinceID,
+                    CityID = model.CityID,
+                    DistrictID = model.DistrictID,
+                    Lng = lng,
+                    Lat = lat
+                };
 
-                    // 检查用户名是否已存在
-                    var checkCmd = new SqlCommand("SELECT COUNT(*) FROM tb_user WHERE name = @name", conn);
-                    checkCmd.Parameters.AddWithValue("@name", model.Username.Trim());
-                    int count = (int)checkCmd.ExecuteScalar();
-                    if (count > 0)
-                    {
-                        ModelState.AddModelError("Username", "该账号名称已被注册，请更换其他账号名称");
-                        return View(model);
-                    }
-
-                    // 2. 写入主库 tb_user 表（包含 Lng 和 Lat）
-                    var insertCmd = new SqlCommand(
-                        "INSERT INTO tb_user (name, password, address, tel, email, Lng, Lat) VALUES (@name, @password, @address, @tel, @email, @lng, @lat)", conn);
-                    insertCmd.Parameters.AddWithValue("@name", model.Username.Trim());
-                    insertCmd.Parameters.AddWithValue("@password", model.Password.Trim());
-                    insertCmd.Parameters.AddWithValue("@address", (object)model.Address ?? DBNull.Value);
-                    insertCmd.Parameters.AddWithValue("@tel", (object)model.Tel ?? DBNull.Value);
-                    insertCmd.Parameters.AddWithValue("@email", (object)model.Email ?? DBNull.Value);
-                    insertCmd.Parameters.AddWithValue("@lng", (object)lng ?? DBNull.Value);
-                    insertCmd.Parameters.AddWithValue("@lat", (object)lat ?? DBNull.Value);
-
-                    insertCmd.ExecuteNonQuery();
-
-                    // 3. 同步写入 aspnet-MvcMovie 数据库（同样补上 Lng 和 Lat）
-                    try
-                    {
-                        using (var connMovie = new SqlConnection("Data Source=(LocalDb)\\MSSQLLocalDB;Initial Catalog=aspnet-MvcMovie;Integrated Security=True"))
-                        {
-                            connMovie.Open();
-                            var insertMovieCmd = new SqlCommand(
-                                "INSERT INTO tb_user (name, password, address, tel, email, Lng, Lat) VALUES (@name, @password, @address, @tel, @email, @lng, @lat)", connMovie);
-                            insertMovieCmd.Parameters.AddWithValue("@name", model.Username.Trim());
-                            insertMovieCmd.Parameters.AddWithValue("@password", model.Password.Trim());
-                            insertMovieCmd.Parameters.AddWithValue("@address", (object)model.Address ?? DBNull.Value);
-                            insertMovieCmd.Parameters.AddWithValue("@tel", (object)model.Tel ?? DBNull.Value);
-                            insertMovieCmd.Parameters.AddWithValue("@email", (object)model.Email ?? DBNull.Value);
-                            insertMovieCmd.Parameters.AddWithValue("@lng", (object)lng ?? DBNull.Value);
-                            insertMovieCmd.Parameters.AddWithValue("@lat", (object)lat ?? DBNull.Value);
-                            insertMovieCmd.ExecuteNonQuery();
-                        }
-                    }
-                    catch { }
-                }
+                db.Users.Add(user);
+                db.SaveChanges();
 
                 TempData["SuccessMessage"] = $"注册成功！账号【{model.Username}】已录入数据库（坐标：{lng}, {lat}），请直接登录。";
                 return RedirectToAction("Login", "Auth");
@@ -187,27 +152,21 @@ namespace ControlUniversity.Controllers
 
             try
             {
-                using (var conn = new SqlConnection(GetConnectionString()))
-                {
-                    conn.Open();
-                    var cmd = new SqlCommand(
-                        "SELECT uid, name, tel, address, Lng, Lat FROM tb_user WHERE Lng IS NOT NULL AND Lat IS NOT NULL", conn);
+                var users = db.Users
+                    .Where(u => u.Lng != null && u.Lat != null)
+                    .ToList();
 
-                    using (var reader = cmd.ExecuteReader())
+                foreach (var u in users)
+                {
+                    userList.Add(new
                     {
-                        while (reader.Read())
-                        {
-                            userList.Add(new
-                            {
-                                uid = reader["uid"],
-                                name = reader["name"].ToString(),
-                                tel = reader["tel"] != DBNull.Value ? reader["tel"].ToString() : "未填写",
-                                address = reader["address"] != DBNull.Value ? reader["address"].ToString() : "未知地址",
-                                Lng = Convert.ToDouble(reader["Lng"]),
-                                Lat = Convert.ToDouble(reader["Lat"])
-                            });
-                        }
-                    }
+                        uid = u.uid,
+                        name = u.name,
+                        tel = !string.IsNullOrEmpty(u.tel) ? u.tel : "未填写",
+                        address = !string.IsNullOrEmpty(u.address) ? u.address : "未知地址",
+                        Lng = u.Lng.Value,
+                        Lat = u.Lat.Value
+                    });
                 }
             }
             catch (Exception ex)
@@ -243,25 +202,18 @@ namespace ControlUniversity.Controllers
 
             try
             {
-                using (var conn = new SqlConnection(GetConnectionString()))
+                var user = db.Users.FirstOrDefault(u => u.name == currentUsername);
+                if (user != null)
                 {
-                    conn.Open();
-                    var cmd = new SqlCommand(
-                        "SELECT TOP 1 uid, name, tel, email, address, Lng, Lat FROM tb_user WHERE name = @name", conn);
-                    cmd.Parameters.AddWithValue("@name", currentUsername.Trim());
-
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            profile.Uid = Convert.ToInt32(reader["uid"]);
-                            profile.Tel = reader["tel"] != DBNull.Value ? reader["tel"].ToString() : "";
-                            profile.Email = reader["email"] != DBNull.Value ? reader["email"].ToString() : "";
-                            profile.Address = reader["address"] != DBNull.Value ? reader["address"].ToString() : "";
-                            if (reader["Lng"] != DBNull.Value) profile.Lng = Convert.ToDouble(reader["Lng"]);
-                            if (reader["Lat"] != DBNull.Value) profile.Lat = Convert.ToDouble(reader["Lat"]);
-                        }
-                    }
+                    profile.Uid = user.uid;
+                    profile.Tel = user.tel ?? "";
+                    profile.Email = user.email ?? "";
+                    profile.Address = user.address ?? "";
+                    profile.ProvinceID = user.ProvinceID;
+                    profile.CityID = user.CityID;
+                    profile.DistrictID = user.DistrictID;
+                    profile.Lng = user.Lng;
+                    profile.Lat = user.Lat;
                 }
             }
             catch (Exception ex)
@@ -283,43 +235,32 @@ namespace ControlUniversity.Controllers
             }
 
             string currentUsername = Session["UserName"].ToString();
+            var user = db.Users.FirstOrDefault(u => u.name == currentUsername);
+
             var model = new EditAddressViewModel
             {
-                Username = currentUsername
+                Uid = user?.uid ?? 0,
+                Username = currentUsername,
+                Tel = user?.tel ?? "",
+                Address = user?.address ?? "",
+                ProvinceID = user?.ProvinceID,
+                CityID = user?.CityID,
+                DistrictID = user?.DistrictID
             };
 
-            try
-            {
-                using (var conn = new SqlConnection(GetConnectionString()))
-                {
-                    conn.Open();
-                    var cmd = new SqlCommand(
-                        "SELECT TOP 1 uid, tel, address FROM tb_user WHERE name = @name", conn);
-                    cmd.Parameters.AddWithValue("@name", currentUsername.Trim());
-
-                    using (var reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            model.Uid = Convert.ToInt32(reader["uid"]);
-                            model.Tel = reader["tel"] != DBNull.Value ? reader["tel"].ToString() : "";
-                            model.Address = reader["address"] != DBNull.Value ? reader["address"].ToString() : "";
-                        }
-                    }
-                }
-            }
-            catch (Exception) { }
-
-            // 智能拆分原地址以供前端省市区下拉框回显
+            // 智能拆分街道门牌（前三级若为标准三级联动，则第4部分为详细街道）
             if (!string.IsNullOrWhiteSpace(model.Address))
             {
                 var parts = model.Address.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length >= 1) model.DefaultProvince = parts[0];
-                if (parts.Length >= 2) model.DefaultCity = parts[1];
-                if (parts.Length >= 3) model.DefaultDistrict = parts[2];
                 if (parts.Length >= 4)
                 {
                     model.DefaultStreet = string.Join(" ", parts, 3, parts.Length - 3);
+                }
+                else if (parts.Length > 0 && !user.ProvinceID.HasValue)
+                {
+                    if (parts.Length >= 1) model.DefaultProvince = parts[0];
+                    if (parts.Length >= 2) model.DefaultCity = parts[1];
+                    if (parts.Length >= 3) model.DefaultDistrict = parts[2];
                 }
             }
 
@@ -329,7 +270,7 @@ namespace ControlUniversity.Controllers
         // POST: /Auth/EditAddress
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> EditAddress(string address, string tel)
+        public async Task<ActionResult> EditAddress(EditAddressViewModel model)
         {
             if (Session["UserName"] == null)
             {
@@ -339,64 +280,51 @@ namespace ControlUniversity.Controllers
 
             string currentUsername = Session["UserName"].ToString();
 
-            if (string.IsNullOrWhiteSpace(address))
+            if (string.IsNullOrWhiteSpace(model.Address))
             {
                 ViewBag.ErrorMessage = "联系地址不能为空！";
-                return View(new EditAddressViewModel { Username = currentUsername, Address = address, Tel = tel });
+                model.Username = currentUsername;
+                return View(model);
             }
 
             try
             {
                 // 1. 调用高德 Web 服务 API 解析经纬度
-                var (lng, lat) = await AmapHelper.GetLocationAsync(address);
+                var (lng, lat) = await AmapHelper.GetLocationAsync(model.Address);
 
-                // 2. 更新 ControlUniversity1 数据库
-                using (var conn = new SqlConnection(GetConnectionString()))
+                // 2. EF6 更新当前用户
+                var user = db.Users.FirstOrDefault(u => u.name == currentUsername);
+                if (user != null)
                 {
-                    conn.Open();
-                    var cmd = new SqlCommand(
-                        "UPDATE tb_user SET address = @address, tel = @tel, Lng = @lng, Lat = @lat WHERE name = @name", conn);
-                    cmd.Parameters.AddWithValue("@address", address.Trim());
-                    cmd.Parameters.AddWithValue("@tel", (object)tel ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@lng", (object)lng ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@lat", (object)lat ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@name", currentUsername.Trim());
-
-                    int rows = cmd.ExecuteNonQuery();
-
-                    // 如果是管理员且在 tb_user 中尚无记录，则自动插入一条
-                    if (rows == 0)
+                    user.tel = model.Tel;
+                    user.address = model.Address?.Trim();
+                    user.ProvinceID = model.ProvinceID;
+                    user.CityID = model.CityID;
+                    user.DistrictID = model.DistrictID;
+                    user.Lng = lng;
+                    user.Lat = lat;
+                }
+                else
+                {
+                    // 若管理员在 tb_user 中无记录，自动补充新增
+                    user = new User
                     {
-                        var insertCmd = new SqlCommand(
-                            "INSERT INTO tb_user (name, password, address, tel, Lng, Lat) VALUES (@name, '123456', @address, @tel, @lng, @lat)", conn);
-                        insertCmd.Parameters.AddWithValue("@name", currentUsername.Trim());
-                        insertCmd.Parameters.AddWithValue("@address", address.Trim());
-                        insertCmd.Parameters.AddWithValue("@tel", (object)tel ?? DBNull.Value);
-                        insertCmd.Parameters.AddWithValue("@lng", (object)lng ?? DBNull.Value);
-                        insertCmd.Parameters.AddWithValue("@lat", (object)lat ?? DBNull.Value);
-                        insertCmd.ExecuteNonQuery();
-                    }
+                        name = currentUsername,
+                        password = "123456",
+                        tel = model.Tel,
+                        address = model.Address?.Trim(),
+                        ProvinceID = model.ProvinceID,
+                        CityID = model.CityID,
+                        DistrictID = model.DistrictID,
+                        Lng = lng,
+                        Lat = lat
+                    };
+                    db.Users.Add(user);
                 }
 
-                // 3. 同步更新 aspnet-MvcMovie 数据库
-                try
-                {
-                    using (var connMovie = new SqlConnection("Data Source=(LocalDb)\\MSSQLLocalDB;Initial Catalog=aspnet-MvcMovie;Integrated Security=True"))
-                    {
-                        connMovie.Open();
-                        var updateMovieCmd = new SqlCommand(
-                            "UPDATE tb_user SET address = @address, tel = @tel, Lng = @lng, Lat = @lat WHERE name = @name", connMovie);
-                        updateMovieCmd.Parameters.AddWithValue("@address", address.Trim());
-                        updateMovieCmd.Parameters.AddWithValue("@tel", (object)tel ?? DBNull.Value);
-                        updateMovieCmd.Parameters.AddWithValue("@lng", (object)lng ?? DBNull.Value);
-                        updateMovieCmd.Parameters.AddWithValue("@lat", (object)lat ?? DBNull.Value);
-                        updateMovieCmd.Parameters.AddWithValue("@name", currentUsername.Trim());
-                        updateMovieCmd.ExecuteNonQuery();
-                    }
-                }
-                catch { }
+                db.SaveChanges();
 
-                Session["UserAddress"] = address;
+                Session["UserAddress"] = model.Address;
                 string coordMsg = lng.HasValue ? $"（最新坐标: {lng.Value:F6}, {lat.Value:F6}）" : "（未获取到坐标）";
                 TempData["SuccessMessage"] = $"地址修改成功！高德地图已实时解析更新{coordMsg}。";
                 return RedirectToAction("Profile", "Auth");
@@ -404,41 +332,53 @@ namespace ControlUniversity.Controllers
             catch (Exception ex)
             {
                 ViewBag.ErrorMessage = "保存地址失败：" + ex.Message;
-                return View(new EditAddressViewModel { Username = currentUsername, Address = address, Tel = tel });
+                model.Username = currentUsername;
+                return View(model);
             }
         }
 
-        #region 省市区三级联动 AJAX 接口
+        #region EF6 省市区三级联动 AJAX 接口
 
         // GET: /Auth/GetProvinces
         [HttpGet]
         public JsonResult GetProvinces()
         {
-            var list = AreaService.GetProvinces();
+            var list = db.Provinces
+                .OrderBy(p => p.ProvinceID)
+                .Select(p => new { Code = p.ProvinceID, Name = p.ProvinceName })
+                .ToList();
             return Json(list, JsonRequestBehavior.AllowGet);
         }
 
         // GET: /Auth/GetCities
         [HttpGet]
-        public JsonResult GetCities(string provinceCode)
+        public JsonResult GetCities(int? provinceCode)
         {
-            if (string.IsNullOrWhiteSpace(provinceCode))
+            if (!provinceCode.HasValue)
             {
-                return Json(new List<AreaItem>(), JsonRequestBehavior.AllowGet);
+                return Json(new object[0], JsonRequestBehavior.AllowGet);
             }
-            var list = AreaService.GetCities(provinceCode);
+            var list = db.Cities
+                .Where(c => c.ProvinceID == provinceCode.Value)
+                .OrderBy(c => c.CityID)
+                .Select(c => new { Code = c.CityID, Name = c.CityName })
+                .ToList();
             return Json(list, JsonRequestBehavior.AllowGet);
         }
 
         // GET: /Auth/GetDistricts
         [HttpGet]
-        public JsonResult GetDistricts(string cityCode)
+        public JsonResult GetDistricts(int? cityCode)
         {
-            if (string.IsNullOrWhiteSpace(cityCode))
+            if (!cityCode.HasValue)
             {
-                return Json(new List<AreaItem>(), JsonRequestBehavior.AllowGet);
+                return Json(new object[0], JsonRequestBehavior.AllowGet);
             }
-            var list = AreaService.GetDistricts(cityCode);
+            var list = db.Districts
+                .Where(d => d.CityID == cityCode.Value)
+                .OrderBy(d => d.DistrictID)
+                .Select(d => new { Code = d.DistrictID, Name = d.DistrictName })
+                .ToList();
             return Json(list, JsonRequestBehavior.AllowGet);
         }
 
@@ -449,6 +389,15 @@ namespace ControlUniversity.Controllers
         {
             Session.Clear();
             return RedirectToAction("Login", "Auth");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

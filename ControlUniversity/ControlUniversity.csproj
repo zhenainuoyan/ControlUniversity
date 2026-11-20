@@ -178,6 +178,8 @@
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\AreaModels.cs" />
+    <Compile Include="Models\RegionModels.cs" />
+    <Compile Include="Models\User.cs" />
     <Compile Include="Models\RegisterViewModel.cs" />
     <Compile Include="Models\UserProfileViewModel.cs" />
     <Compile Include="Services\AmapHelper.cs" />

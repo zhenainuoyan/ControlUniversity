@@ -30,5 +30,14 @@ namespace ControlUniversity.Models
 
         [Display(Name = "联系地址")]
         public string Address { get; set; }
+
+        [Display(Name = "省份代码")]
+        public int? ProvinceID { get; set; }
+
+        [Display(Name = "城市代码")]
+        public int? CityID { get; set; }
+
+        [Display(Name = "区县代码")]
+        public int? DistrictID { get; set; }
     }
 }

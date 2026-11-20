@@ -139,6 +139,12 @@
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
 
+            <!-- 隐藏域：保存省市区外键 ID 及完整文字地址 -->
+            @Html.HiddenFor(m => m.ProvinceID, new { id = "ProvinceID" })
+            @Html.HiddenFor(m => m.CityID, new { id = "CityID" })
+            @Html.HiddenFor(m => m.DistrictID, new { id = "DistrictID" })
+            @Html.HiddenFor(m => m.Address, new { id = "fullAddressHidden" })
+
             <div class="row g-2 mb-2">
                 <div class="col-md-6">
                     <label class="form-label">登录账号 <span class="text-danger">*</span></label>
@@ -164,10 +170,10 @@
                 </div>
             </div>
 
-            <!-- 省市区三级联动区域（基于 AJAX 异步请求） -->
+            <!-- 省市区三级联动区域（基于 EF6 数据库驱动 AJAX 请求） -->
             <div class="mb-2">
                 <label class="form-label">
-                    联系地址 <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">AJAX 三级联动</span>
+                    联系地址 <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">数据库省市区三级联动</span>
                 </label>
                 <div class="row g-2">
                     <div class="col-md-4">
@@ -188,11 +194,8 @@
                 </div>
 
                 <div class="mt-2">
-                    <input type="text" id="streetDetail" class="form-control" placeholder="请输入详细街道、门牌信息（例：高新南四道18号）" />
+                    <input type="text" id="streetDetail" class="form-control" placeholder="请输入详细街道、门牌信息（例：高新技术开发区软件园1号）" />
                 </div>
-
-                <!-- 隐藏域：接收聚合后的全地址，无缝映射入库 -->
-                @Html.HiddenFor(m => m.Address, new { id = "fullAddressHidden" })
 
                 <!-- 实时预览地址 -->
                 <div class="address-box mt-2 d-flex align-items-center">
@@ -236,24 +239,35 @@
             var $city = $("#city");
             var $district = $("#district");
             var $street = $("#streetDetail");
-            var $hidden = $("#fullAddressHidden");
+            var $hiddenAddress = $("#fullAddressHidden");
+            var $provHidden = $("#ProvinceID");
+            var $cityHidden = $("#CityID");
+            var $distHidden = $("#DistrictID");
             var $preview = $("#previewAddress");
 
-            // 地址聚合更新函数
+            // 地址与 ID 聚合更新函数
             function updateFullAddress() {
                 var p = $province.find("option:selected").text();
                 var c = $city.find("option:selected").text();
                 var d = $district.find("option:selected").text();
                 var s = $.trim($street.val());
 
+                var pVal = $province.val();
+                var cVal = $city.val();
+                var dVal = $district.val();
+
+                $provHidden.val(pVal ? pVal : "");
+                $cityHidden.val(cVal ? cVal : "");
+                $distHidden.val(dVal ? dVal : "");
+
                 var parts = [];
-                if ($province.val() && p && p.indexOf("--") === -1) parts.push(p);
-                if ($city.val() && c && c.indexOf("--") === -1) parts.push(c);
-                if ($district.val() && d && d.indexOf("--") === -1) parts.push(d);
+                if (pVal && p && p.indexOf("--") === -1) parts.push(p);
+                if (cVal && c && c.indexOf("--") === -1) parts.push(c);
+                if (dVal && d && d.indexOf("--") === -1) parts.push(d);
                 if (s) parts.push(s);
 
                 var full = parts.join(" ");
-                $hidden.val(full);
+                $hiddenAddress.val(full);
                 $preview.text(full ? full : "（未选择）");
             }
 
@@ -299,10 +313,9 @@
                                 $city.append($("<option></option>").val(item.Code).text(item.Name));
                             });
                         }
+                        updateFullAddress();
                     }
                 });
-
-                updateFullAddress();
             });
 
             // 3. 城市改变 -> 加载区县
@@ -329,10 +342,9 @@
                                 $district.append($("<option></option>").val(item.Code).text(item.Name));
                             });
                         }
+                        updateFullAddress();
                     }
                 });
-
-                updateFullAddress();
             });
 
             // 4. 区县及街道改变 -> 实时聚合
