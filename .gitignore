@@ -1,39 +1,32 @@
-## Build results
-[Dd]ebug/
-[Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Aa]rms/
-[Aa]rm64/
-bld/
+# ================= 1. 编译产物与缓存（必忽略） =================
 [Bb]in/
 [Oo]bj/
-[Ll]og/
-[Ll]ogs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
 
-## Visual Studio files
+# ================= 2. NuGet 依赖包（体积最大，必忽略） =================
+packages/
+*.nupkg
+!**/packages/build/
+
+# ================= 3. Visual Studio 本地配置与缓存 =================
 .vs/
+*.suo
 *.user
 *.userosscache
-*.suo
-*.userprefs
-*.pidb
-*.booproj
-*.svclog
-
-## NuGet Packages
-*.nupkg
-packages/
-!packages/repositories.config
-
-## Temporary files & OS files
-*.tmp
+*.sln.docstates
+*.cache
 *.log
-*.zip
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-.DS_Store
+
+# ================= 4. 本地数据库与运行时文件 =================
+App_Data/*.mdf
+App_Data/*.ldf
+*.mdf
+*.ldf
+
+# ================= 5. 业务上传的测试图片（按需忽略） =================
+# 如果不想把本地测试上传的课程封面图也推上 GitHub，可以取消下面这行的注释：
+# ControlUniversity/Uploads/*
+# !ControlUniversity/Uploads/.gitkeep
