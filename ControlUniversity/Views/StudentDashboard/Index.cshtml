@@ -1,0 +1,122 @@
+﻿@{
+    ViewBag.Title = "学生主页 - 我的课表";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>学生主页 <small class="text-muted fs-5">欢迎回来，@ViewBag.UserName</small></h2>
+        <span class="badge bg-primary">本周可视化课表</span>
+    </div>
+
+    <!-- ECharts 图表容器 -->
+    <div id="timetableChart" style="width: 100%; height: 540px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></div>
+</div>
+
+@section Scripts {
+    <!-- 引入 ECharts 5.5.0 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var chartDom = document.getElementById('timetableChart');
+            var myChart = echarts.init(chartDom);
+            myChart.showLoading({ text: '正在加载本周课表...' });
+
+            // 给不同课程分配柔和卡片色
+            var palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#ef4444'];
+
+            $.ajax({
+                url: '@Url.Action("GetMySchedule", "StudentDashboard")',
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    myChart.hideLoading();
+
+                    var chartData = [];
+                    $.each(data, function (i, item) {
+                        chartData.push({
+                            // 关键修复：X轴(星期)和Y轴(节次)都要减 1，才能对齐从 0 开始的坐标下标
+                            value: [item.day - 1, item.slot - 1],
+                            courseId: item.courseId,
+                            name: item.courseName,
+                            classroom: item.classroom,
+                            itemStyle: {
+                                color: palette[i % palette.length],
+                                borderRadius: 6
+                            }
+                        });
+                    });
+
+                    var option = {
+                        title: {
+                            text: '我的本周课表',
+                            subtext: chartData.length === 0 ? '暂无已排课的选课记录，请先在数据库配置 DayOfWeek 和 TimeSlot' : '',
+                            left: 'center',
+                            top: 12
+                        },
+                        grid: {
+                            top: 80,
+                            left: 90,
+                            right: 40,
+                            bottom: 40
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: function (params) {
+                                return '<b>' + params.data.name + '</b><br/>' +
+                                       '上课教室：' + params.data.classroom;
+                            }
+                        },
+                        xAxis: {
+                            type: 'category',
+                            position: 'top', // 星期放在表格顶部更符合课表直觉
+                            data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                            splitLine: { show: true, lineStyle: { color: '#e5e7eb' } },
+                            axisLine: { show: true }
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: ['第一大节\n(1-2节)', '第二大节\n(3-4节)', '第三大节\n(5-6节)', '第四大节\n(7-8节)', '第五大节\n(9-10节)'],
+                            inverse: true,
+                            splitLine: { show: true, lineStyle: { color: '#e5e7eb' } }
+                        },
+                        series: [{
+                            type: 'scatter',
+                            symbol: 'roundRect',     // 圆角矩形卡片
+                            symbolSize: [110, 62],   // 卡片宽高
+                            label: {
+                                show: true,
+                                formatter: function (params) {
+                                    var title = params.data.name.length > 6
+                                        ? params.data.name.substring(0, 6) + '...'
+                                        : params.data.name;
+                                    return title + '\n' + params.data.classroom;
+                                },
+                                color: '#fff',
+                                fontSize: 12,
+                                lineHeight: 16
+                            },
+                            data: chartData
+                        }]
+                    };
+
+                    myChart.setOption(option);
+                    // 点击课表卡片，跳转到对应课程的详情页
+                    myChart.on('click', function (params) {
+                        if (params.data && params.data.courseId) {
+                            window.location.href = '/Course/Details/' + params.data.courseId;
+                        }
+                    });
+                },
+                error: function (xhr) {
+                    myChart.hideLoading();
+                    alert("获取课表数据失败！状态码：" + xhr.status);
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                myChart.resize();
+            });
+        });
+    </script>
+}

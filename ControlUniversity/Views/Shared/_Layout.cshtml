@@ -77,6 +77,10 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        @Html.ActionLink("我的课表", "Index", "StudentDashboard", null, new { @class = "nav-link" })
+                    </li>
+
                     <!-- ▼▼▼ 在这里插入“用户地图”入口（仅系统管理员可见） ▼▼▼ -->
                     @if (Session["Role"] != null && Session["Role"].ToString() == "系统管理员")
                     {

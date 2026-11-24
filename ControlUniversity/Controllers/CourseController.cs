@@ -53,7 +53,7 @@ namespace ControlUniversity.Controllers
         // POST: Course/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "CourseID,Title,Credits,CoverImageName,UploadFile")] Course course)
+        public ActionResult Create([Bind(Include = "CourseID,Title,Credits,CoverImageName,UploadFile,DayOfWeek,TimeSlot,Classroom,CoverImageName,UploadFile")] Course course)
         {
             if (ModelState.IsValid)
             {
@@ -106,7 +106,7 @@ namespace ControlUniversity.Controllers
         // POST: Course/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "CourseID,Title,Credits,CoverImageName,UploadFile")] Course course)
+        public ActionResult Edit([Bind(Include = "CourseID,Title,Credits,CoverImageName,UploadFile,DayOfWeek,TimeSlot,Classroom,CoverImageName,UploadFile")] Course course)
         {
             if (ModelState.IsValid)
             {

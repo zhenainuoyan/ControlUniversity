@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Web;
+using System.ComponentModel; // 新增：用于 DisplayName
 
 namespace ControlUniversity.Models
 {
@@ -11,6 +12,15 @@ namespace ControlUniversity.Models
         public int CourseID { get; set; }
         public string Title { get; set; }
         public int Credits { get; set; }
+        // ================= 新增：课表时间与教室字段 =================
+        [DisplayName("星期几 (1-7)")]
+        public int DayOfWeek { get; set; } // 1代表周一，7代表周日
+
+        [DisplayName("第几大节 (1-5)")]
+        public int TimeSlot { get; set; }  // 1代表第1-2节，以此类推
+
+        [DisplayName("上课教室")]
+        public string Classroom { get; set; }
 
         // 1. 存入数据库的物理列：只保存图片的唯一文件名（如 abc_1234.jpg）
         public string CoverImageName { get; set; }

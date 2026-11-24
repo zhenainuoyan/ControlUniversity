@@ -68,7 +68,7 @@ namespace ControlUniversity.Controllers
                         return Redirect(returnUrl);
                     }
 
-                    return RedirectToAction("Index", "Course");
+                    return RedirectToAction("Index", "StudentDashboard");
                 }
             }
             catch (Exception)

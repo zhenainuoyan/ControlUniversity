@@ -6,52 +6,83 @@
 
 <h2>新建课程</h2>
 
-@using (Html.BeginForm("Create", "Course", FormMethod.Post, new { enctype = "multipart/form-data" })) 
+@using (Html.BeginForm("Create", "Course", FormMethod.Post, new { enctype = "multipart/form-data" }))
 {
     @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>课程信息</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        <div class="form-group mb-3">
-            @Html.LabelFor(model => model.CourseID, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.CourseID, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.CourseID, "", new { @class = "text-danger" })
-            </div>
-        </div>
 
-        <div class="form-group mb-3">
-            @Html.LabelFor(model => model.Title, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group mb-3">
-            @Html.LabelFor(model => model.Credits, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Credits, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Credits, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group mb-3">
-            @Html.LabelFor(model => model.UploadFile, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                <input type="file" name="UploadFile" accept="image/*" class="form-control" />
-                @Html.ValidationMessageFor(model => model.UploadFile, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group mb-3">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="创建" class="btn btn-primary" />
-            </div>
+<div class="form-horizontal">
+    <h4>课程信息</h4>
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="form-group mb-3">
+        @Html.LabelFor(model => model.CourseID, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.CourseID, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.CourseID, "", new { @class = "text-danger" })
         </div>
     </div>
+
+    <div class="form-group mb-3">
+        @Html.LabelFor(model => model.Title, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        @Html.LabelFor(model => model.Credits, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Credits, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Credits, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        @Html.LabelFor(model => model.UploadFile, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <input type="file" name="UploadFile" accept="image/*" class="form-control" />
+            @Html.ValidationMessageFor(model => model.UploadFile, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="mb-3">
+        @Html.LabelFor(model => model.DayOfWeek, htmlAttributes: new { @class = "form-label" })
+        @Html.DropDownListFor(model => model.DayOfWeek, new List<SelectListItem>
+        {
+            new SelectListItem { Text = "周一", Value = "1" },
+            new SelectListItem { Text = "周二", Value = "2" },
+            new SelectListItem { Text = "周三", Value = "3" },
+            new SelectListItem { Text = "周四", Value = "4" },
+            new SelectListItem { Text = "周五", Value = "5" },
+            new SelectListItem { Text = "周六", Value = "6" },
+            new SelectListItem { Text = "周日", Value = "7" }
+        }, "-- 请选择星期 --", new { @class = "form-select" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(model => model.TimeSlot, htmlAttributes: new { @class = "form-label" })
+        @Html.DropDownListFor(model => model.TimeSlot, new List<SelectListItem>
+        {
+            new SelectListItem { Text = "第一大节 (1-2节)", Value = "1" },
+            new SelectListItem { Text = "第二大节 (3-4节)", Value = "2" },
+            new SelectListItem { Text = "第三大节 (5-6节)", Value = "3" },
+            new SelectListItem { Text = "第四大节 (7-8节)", Value = "4" },
+            new SelectListItem { Text = "第五大节 (9-10节)", Value = "5" }
+        }, "-- 请选择节次 --", new { @class = "form-select" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(model => model.Classroom, htmlAttributes: new { @class = "form-label" })
+        @Html.EditorFor(model => model.Classroom, new { htmlAttributes = new { @class = "form-control", placeholder = "例如：A101" } })
+    </div>
+
+    <div class="form-group mb-3">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="submit" value="创建" class="btn btn-primary" />
+        </div>
+    </div>
+</div>
+   
 }
 
 <div>
