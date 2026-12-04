@@ -35,7 +35,7 @@
             center: [105.0, 35.0]
         });
 
-        var users = @Html.Raw(ViewBag.UserListJson ?? "[]");
+        var users = Html.Raw(ViewBag.UserListJson ?? "[]");
         var infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -30) });
         var markers = [];
 

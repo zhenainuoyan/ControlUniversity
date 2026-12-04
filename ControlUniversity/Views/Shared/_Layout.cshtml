@@ -53,7 +53,7 @@
                 </span>
                 <span>高校选课管理系统</span>
             </a>
-            
+
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -164,5 +164,20 @@
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)
+
+    @{
+        var role = Session["Role"] as string;
+    }
+    @if (!string.IsNullOrEmpty(role))
+    {
+        if (role == "教务教师")
+        {
+            @Html.Partial("_TeacherChatBox")
+        }
+        else if (role == "注册学员")
+        {
+            @Html.Partial("_StudentChatBox")
+        }
+    }
 </body>
 </html>

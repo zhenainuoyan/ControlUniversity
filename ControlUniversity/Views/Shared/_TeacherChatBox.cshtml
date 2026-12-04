@@ -1,0 +1,21 @@
+﻿<div id="teacherChatWindow" style="position:fixed; bottom:15px; right:15px; width:320px; background:#fff; border:1px solid #dcdfe6; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,0.15); padding:12px; z-index:9999;">
+    <h5 style="margin:0 0 8px 0; font-weight:bold; color:#303133;">教师在线辅导（在线学生：<span id="studentCount">0</span>人）</h5>
+
+    <div style="font-size:12px; color:#909399; margin-bottom:4px;">点击下方在线学生可发起私聊：</div>
+    <ul id="studentList" style="list-style:none; padding:4px; margin:0 0 8px 0; max-height:80px; overflow-y:auto; background:#f5f7fa; border-radius:4px; font-size:13px;"></ul>
+
+    <div id="chatBox" style="height:180px; overflow-y:auto; border:1px solid #ebeef5; padding:8px; margin-bottom:8px; font-size:13px; background:#fafafa;"></div>
+
+    <textarea id="broadcastMsg" rows="2" placeholder="输入群发消息..." style="width:100%; box-sizing:border-box; margin-bottom:6px; padding:6px; border:1px solid #dcdfe6; border-radius:4px;"></textarea>
+    <button id="broadcastBtn" type="button" style="width:100%; background:#409eff; color:#fff; border:none; padding:6px; border-radius:4px; cursor:pointer;">群发给所有在线学生</button>
+</div>
+
+@* 脚本加载顺序严格为：jquery.signalR → /signalr/hubs → window.ChatConfig → chat-box.js
+   jQuery 由 _Layout.cshtml 的 @Scripts.Render("~/bundles/jquery") 在本 Partial 之前加载，此处不重复引入。 *@
+<script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+<script src="/signalr/hubs"></script>
+<script>
+// @@ts-nocheck
+    window.ChatConfig = { role: '教务教师' };
+</script>
+<script src="~/Scripts/chat-box.js"></script>
